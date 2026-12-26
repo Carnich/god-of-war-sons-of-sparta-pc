@@ -1262,4 +1262,25 @@ UDP endpoint available through your router on UDP port %s. Direct peer connectiv
 Your router may stop some players from connecting to you.	Seu roteador pode impedir que alguns jogadores se conectem a você.
 Automatic setup is not available on your router.	A configuração automática não está disponível no seu roteador.
 Available. A Pit session that cannot connect directly connects through the online service.	Disponível. Uma sessão do Poço que não consegue se conectar diretamente se conecta pelo serviço online.
+Mods	Mods
+Mods made by other people, all Off by default.	Mods feitos por outras pessoas, todos desligados por padrão.
+Mods are available on Windows only.	Mods estão disponíveis apenas no Windows.
+Mods are made by other people and run their own code on this PC. Only turn on mods you trust.	Mods são feitos por outras pessoas e executam o próprio código neste PC. Ligue apenas mods em que você confia.
+A mod that changes how the game plays keeps its own saves and trophies: your normal ones are not touched. Online Play is off while it is on, and only one of those can be on at a time.	Um mod que muda a forma de jogar mantém os próprios saves e troféus: os seus normais não são alterados. O Jogo Online fica desligado enquanto ele está ligado, e apenas um desses pode ficar ligado por vez.
+Mods folder	Pasta de mods
+Put the folder of each mod in here.	Coloque aqui a pasta de cada mod.
+Open folder	Abrir pasta
+No mods are installed.	Nenhum mod está instalado.
+Use this mod	Usar este mod
+Changes how the game plays. Keeps its own saves.	Muda a forma de jogar. Mantém os próprios saves.
+Uses your normal saves.	Usa os seus saves normais.
+It does not support this game version.	Ele não é compatível com esta versão do jogo.
+The mod settings could not be saved.	Não foi possível salvar as configurações dos mods.
+Its mod.json cannot be read.	O mod.json dele não pode ser lido.
+It was made for another version of this port.	Ele foi feito para outra versão deste port.
+The id in its mod.json is not the name of its folder.	O id no mod.json dele não é o nome da pasta.
+Its library is missing or outside its own folder.	A biblioteca dele não existe ou está fora da própria pasta.
+One of the options in its mod.json is wrong.	Uma das opções no mod.json dele está errada.
+It asks for too much room.	Ele pede espaço demais.
+Its mod.json names no game version.	O mod.json dele não indica nenhuma versão do jogo.
 )PTBR";

@@ -1291,6 +1291,11 @@ void RedirectBindings(SosCheatBindings& b) {
 
 extern "C" {
 
+void runtime_cheats_note_item(void) {
+    MarkUsed();
+    NoteActivity(SOS_CHEAT_ACTIVITY_ITEM);
+}
+
 void runtime_cheats_set_online(int online) {
     const std::lock_guard guard(lock);
     online_locked.store(online != 0, std::memory_order_relaxed);
