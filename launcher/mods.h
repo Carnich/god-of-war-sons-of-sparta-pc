@@ -28,7 +28,8 @@ struct Mod {
     std::filesystem::path folder, library;
     std::vector<std::string> builds;
     size_t stub_bytes = 0;
-    bool gameplay = true;  // it changes how the game plays: its own saves, and only one of these at a time
+    bool gameplay = true;   // it changes how the game plays: no Online Play, and the saves count as played with cheats
+    bool own_saves = true;  // it does not use the normal saves; as `gameplay` when mod.json does not say
     std::vector<ModOption> options;
     std::string problem;  // why it cannot be used, in English; empty when it can
 
@@ -52,8 +53,7 @@ public:
     explicit ModSettings(const std::filesystem::path& user_dir);
 
     bool IsOn(const std::string& id) const;
-    // Turning on a gameplay mod turns off the other ones of `mods`.
-    void SetOn(const Mod& mod, bool on, const std::vector<Mod>& mods);
+    void SetOn(const Mod& mod, bool on);
     std::string Get(const Mod& mod, const ModOption& option) const;
     void Set(const Mod& mod, const ModOption& option, std::string value);
     bool Save() const;

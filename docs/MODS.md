@@ -7,7 +7,9 @@ A mod's library is ordinary code with every right the game has. Only turn on mod
 ## What the port does for the player
 
 - With no mod on, nothing is loaded and the game's code is the same as without this feature.
-- A mod with `"gameplay": true` gets its own saves, trophies and records in `user\mods\<id>`, and Online Play is off while it is on, so nothing of it is published or ranked. Other mods leave Online Play as the player set it. The normal ones are not touched, and only one such mod can be on at a time. The player's launcher settings and shader caches stay shared.
+- Any number of mods can be on together. Each looks at the code it changes and stays off when another mod has already changed it.
+- While a mod with `"gameplay": true` is on, Online Play is off and it counts as a cheat in effect: the saves that are written are marked, so nothing of it is published or ranked. Other mods leave Online Play as the player set it.
+- Mods with `"own_saves": true` keep saves, trophies and records in `user\mods\<id>`, and the normal ones are not touched. With several of them on, that combination has its own folder, `user\mods\<id>+<id>`. All other mods use the saves in play. The player's launcher settings and shader caches stay shared.
 - A mod that cannot be used stays off, the game starts normally, and the reason is in the log and on the screen.
 - The updater never touches the `mods` folder. The `Mods:` lines of the log go with a Bug Report.
 
@@ -39,6 +41,7 @@ A mod's library is ordinary code with every right the game has. Only turn on mod
 | `builds` | the game builds it supports |
 | `stub_bytes` | the room for its hooks beside the game image, at most 1 MiB |
 | `gameplay` | whether it changes how the game plays; `true` when left out. Say `false` only for a mod that gives no advantage, such as one for looks or sound: it plays online |
+| `own_saves` | whether it needs saves of its own, for example because it changes the world or how a new game starts; the same as `gameplay` when left out |
 | `options` | rows of the Mods page: `type` is `toggle` (`0` or `1`), `number` (with `min` and `max`), `choice` (with `choices`, each a `value` and a `label`), `text` or `password` |
 
 Choices are saved in `user\mods.json`, passwords included, as plain text.
@@ -59,4 +62,4 @@ clang -shared -static -I src tests/example_mod.c -o mods/example/example.dll
 
 ## For testing
 
-`SOS_MODS=id,id` turns exactly these mods on for one run, whatever the launcher saved, and `SOS_MODS=none` turns all off. `SOS_MOD_SAVES=user` keeps a gameplay mod's saves in the user folder, for a run that already has its own (`--user`). `tools\test_mods.ps1` checks the loader without the game.
+`SOS_MODS=id,id` turns exactly these mods on for one run, whatever the launcher saved, and `SOS_MODS=none` turns all off. `SOS_MOD_SAVES=user` keeps the saves of such mods in the user folder, for a run that already has its own (`--user`). `tools\test_mods.ps1` checks the loader without the game.

@@ -1266,13 +1266,16 @@ Mods	Mods
 Mods made by other people, all Off by default.	Mods feitos por outras pessoas, todos desligados por padrão.
 Mods are available on Windows only.	Mods estão disponíveis apenas no Windows.
 Mods are made by other people and run their own code on this PC. Only turn on mods you trust.	Mods são feitos por outras pessoas e executam o próprio código neste PC. Ligue apenas mods em que você confia.
-A mod that changes how the game plays keeps its own saves and trophies: your normal ones are not touched. Online Play is off while it is on, and only one of those can be on at a time.	Um mod que muda a forma de jogar mantém os próprios saves e troféus: os seus normais não são alterados. O Jogo Online fica desligado enquanto ele está ligado, e apenas um desses pode ficar ligado por vez.
+Any number of mods can be on together. While one that changes how the game plays is on, Online Play is off and your progress counts as played with cheats.	Qualquer número de mods pode ficar ligado ao mesmo tempo. Enquanto um que muda a forma de jogar está ligado, o Jogo Online fica desligado e o seu progresso conta como jogado com trapaças.
+Mods that keep their own saves and trophies do not touch your normal ones. Each combination of such mods has its own.	Os mods que mantêm os próprios saves e troféus não alteram os seus normais. Cada combinação desses mods tem os seus.
 Mods folder	Pasta de mods
 Put the folder of each mod in here.	Coloque aqui a pasta de cada mod.
 Open folder	Abrir pasta
 No mods are installed.	Nenhum mod está instalado.
 Use this mod	Usar este mod
 Changes how the game plays. Keeps its own saves.	Muda a forma de jogar. Mantém os próprios saves.
+Changes how the game plays. Uses your normal saves.	Muda a forma de jogar. Usa os seus saves normais.
+Keeps its own saves.	Mantém os próprios saves.
 Uses your normal saves.	Usa os seus saves normais.
 It does not support this game version.	Ele não é compatível com esta versão do jogo.
 The mod settings could not be saved.	Não foi possível salvar as configurações dos mods.

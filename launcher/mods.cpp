@@ -134,6 +134,7 @@ Mod ReadMod(const fs::path& folder) {
     mod.author = TextOf(*json, "author");
     mod.description = TextOf(*json, "description");
     mod.gameplay = (*json)["gameplay"].as_bool(true);
+    mod.own_saves = (*json)["own_saves"].as_bool(mod.gameplay);
     if (!IsIdentifier(mod.id) || (*json)["id"].as_string() != mod.id) mod.problem = kWrongId;
     if (mod.problem.empty() && (*json)["api"].as_int() != SOS_MOD_API_VERSION) mod.problem = kOtherApi;
     if (!mod.problem.empty()) return mod;
@@ -215,14 +216,7 @@ bool ModSettings::IsOn(const std::string& id) const {
     return found != mods_.end() && found->second.on;
 }
 
-void ModSettings::SetOn(const Mod& mod, bool on, const std::vector<Mod>& mods) {
-    if (on && mod.gameplay) {
-        for (const Mod& other : mods) {
-            if (other.gameplay && IsOn(other.id)) mods_[other.id].on = false;
-        }
-    }
-    mods_[mod.id].on = on;
-}
+void ModSettings::SetOn(const Mod& mod, bool on) { mods_[mod.id].on = on; }
 
 std::string ModSettings::Get(const Mod& mod, const ModOption& option) const {
     const auto found = mods_.find(mod.id);

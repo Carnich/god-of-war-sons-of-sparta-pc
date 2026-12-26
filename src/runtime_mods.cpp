@@ -50,7 +50,6 @@ struct LoadedMod {
 
 std::vector<std::unique_ptr<LoadedMod>> g_mods;
 std::string g_save_dir;
-bool g_gameplay = false;
 
 // Lines and notices of the mods, written by one thread. Hooks run on the game's threads, which its garbage collector may stop
 // at any point, so putting one in takes no lock: a full queue drops the line.
@@ -156,6 +155,11 @@ void TurnOnlineOff() {
 #endif
 }
 
+void TurnedAway(const sos::Mod& mod, const std::string& problem) {
+    std::printf("Mods: %s is off: %s\n", mod.id.c_str(), problem.c_str());
+    ShowNotice(mod.name + " is off\n" + problem);
+}
+
 SosModStart LoadStart(const sos::Mod& mod, std::string& why) {
 #ifdef _WIN32
     // Its own folder and the system's: never the current folder or PATH.
@@ -182,48 +186,48 @@ extern "C" size_t runtime_mods_select(const char* user_dir, const char* build_ke
     const std::vector<sos::Mod> found = sos::FindMods(sos::ModsDirectory());
     const sos::ModSettings settings(user);
     const char* asked = std::getenv("SOS_MODS");
-    size_t room = 0;
+    std::string own;  // the mods with saves of their own: each combination has its folder, so none meets saves made without it
     for (const sos::Mod& mod : found) {
         if (asked ? !Asked(asked, mod.id) : !settings.IsOn(mod.id)) continue;
         std::string problem = mod.problem;
         if (problem.empty() && !mod.Supports(build_key ? build_key : "")) problem = "It does not support this game version.";
-        if (problem.empty() && mod.gameplay && g_gameplay) problem = "Another gameplay mod is on.";
         if (!problem.empty()) {
-            std::printf("Mods: %s is off: %s\n", mod.id.c_str(), problem.c_str());
-            ShowNotice(mod.name + " is off\n" + problem);
+            TurnedAway(mod, problem);
             continue;
         }
         auto loaded = std::make_unique<LoadedMod>();
         loaded->mod = mod;
         loaded->folder = sos::Utf8(mod.folder);
         for (const sos::ModOption& option : mod.options) loaded->values.push_back(settings.Get(mod, option));
-        room += StubRoom(mod);
-        g_gameplay = g_gameplay || mod.gameplay;
-        // SOS_MOD_SAVES=user keeps the saves in the user folder, for a run that already has a folder of its own (--user).
-        const char* saves = std::getenv("SOS_MOD_SAVES");
-        if (mod.gameplay && !(saves && std::strcmp(saves, "user") == 0)) {
-            const std::filesystem::path own = user / "mods" / mod.id;
-            std::error_code error;
-            std::filesystem::create_directories(own, error);
-            const std::string text = sos::Utf8(own);
-            if (error || text.size() >= save_dir_size) {
-                // Never on the normal saves.
-                std::printf("Mods: %s is off: its save folder could not be made\n", mod.id.c_str());
-                ShowNotice(mod.name + " is off\nIts save folder could not be made.");
-                room -= StubRoom(mod);
-                g_gameplay = false;
-                continue;
-            }
-            std::snprintf(save_dir, save_dir_size, "%s", text.c_str());
-        }
+        if (mod.own_saves) own += (own.empty() ? "" : "+") + mod.id;
         g_mods.push_back(std::move(loaded));
     }
-    if (g_mods.empty()) return 0;
-    g_save_dir = save_dir;
-    if (g_gameplay) {
-        TurnOnlineOff();
-        std::printf("Mods: Online Play is off while a gameplay mod is on; saves in %s\n", save_dir);
+    // SOS_MOD_SAVES=user keeps the saves in the user folder, for a run that already has a folder of its own (--user).
+    const char* saves = std::getenv("SOS_MOD_SAVES");
+    if (!own.empty() && !(saves && std::strcmp(saves, "user") == 0)) {
+        const std::filesystem::path folder = user / "mods" / own;
+        std::error_code error;
+        std::filesystem::create_directories(folder, error);
+        const std::string text = sos::Utf8(folder);
+        if (error || text.size() >= save_dir_size) {
+            // Never on the normal saves.
+            std::erase_if(g_mods, [](const std::unique_ptr<LoadedMod>& loaded) {
+                if (loaded->mod.own_saves) TurnedAway(loaded->mod, "Its save folder could not be made.");
+                return loaded->mod.own_saves;
+            });
+        } else {
+            std::snprintf(save_dir, save_dir_size, "%s", text.c_str());
+        }
     }
+    g_save_dir = save_dir;
+    size_t room = 0;
+    bool gameplay = false;
+    for (const std::unique_ptr<LoadedMod>& loaded : g_mods) {
+        room += StubRoom(loaded->mod);
+        gameplay = gameplay || loaded->mod.gameplay;
+    }
+    if (gameplay) TurnOnlineOff();
+    if (!g_mods.empty()) std::printf("Mods: %zu on, saves in %s%s\n", g_mods.size(), save_dir, gameplay ? ", Online Play off" : "");
     return room;
 }
 
@@ -270,14 +274,12 @@ extern "C" int runtime_mods_start(uint8_t* image, uint64_t size, const char* bui
             std::snprintf(message, message_size, "The mod %s could not be undone: %s", mod.name.c_str(), why.c_str());
             return -1;
         }
-        if (hooks) ++on;
-        else ShowNotice(mod.name + " is off, this is the normal game\n" + why);
+        if (hooks) {
+            ++on;
+            if (mod.gameplay) runtime_cheats_note_gameplay_mod();
+        } else ShowNotice(mod.name + " is off, this is the normal game\n" + why);
     }
     return on;
-}
-
-extern "C" void runtime_mods_mark_saves(void) {
-    if (g_gameplay) runtime_cheats_note_item();
 }
 
 extern "C" int runtime_mods_take_notice(char* out, size_t size) {

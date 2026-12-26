@@ -27,7 +27,8 @@ static void Check(bool ok, const std::string& what) {
     if (!ok) ++failures, std::printf("FAILED: %s\n", what.c_str());
 }
 
-extern "C" void runtime_cheats_note_item(void) { ++marked; }
+extern "C" void runtime_cheats_note_item(void) {}
+extern "C" void runtime_cheats_note_gameplay_mod(void) { ++marked; }
 bool sos::ExecutableDirectory(fs::path& directory) {
     directory = executable_folder;
     return true;
@@ -94,14 +95,14 @@ static void TestList(const fs::path& root) {
     if (!good) return Check(false, "the good mod is found");
     Check(good->name == "Name of good" && good->version == "1.2" && good->stub_bytes == 100 && !good->gameplay && good->options.size() == 5, "the fields of mod.json");
     Check(good->Supports("CUSA57767-1.01") && !good->Supports("CUSA57767-1.00") && !good->Supports(""), "the supported builds");
-    Check(Find(found, "no_builds")->gameplay, "a mod that does not say it is harmless is a gameplay mod");
+    Check(Find(found, "no_builds")->gameplay && Find(found, "no_builds")->own_saves && !good->own_saves, "a mod that does not say it is harmless is a gameplay mod with its own saves");
 
     const fs::path user = root / "list" / fs::path(u8"us\u00e9r");
     sos::ModSettings settings(user);
     const auto value = [&](const sos::ModSettings& from, const char* key) { return from.Get(*good, *good->FindOption(key)); };
     Check(!settings.IsOn("good") && value(settings, "t") == "1" && value(settings, "n") == "5" && value(settings, "c") == "b" && value(settings, "s").empty(), "everything is off and on its default at first");
     const std::string secret = "a \"b\" # c = \\ \xC3\xA9";
-    settings.SetOn(*good, true, found);
+    settings.SetOn(*good, true);
     settings.Set(*good, *good->FindOption("p"), secret);
     settings.Set(*good, *good->FindOption("n"), "10");
     settings.Set(*good, *good->FindOption("c"), "a");
@@ -113,11 +114,10 @@ static void TestList(const fs::path& root) {
     const sos::ModSettings damaged(user);
     Check(!damaged.IsOn("good") && !damaged.IsOn("x") && value(damaged, "n") == "5", "a damaged file turns nothing on");
 
-    sos::Mod one, two, calm;
-    one.id = "one", two.id = "two", calm.id = "calm", calm.gameplay = false;
-    const std::vector<sos::Mod> three = {one, two, calm};
-    settings.SetOn(calm, true, three), settings.SetOn(one, true, three), settings.SetOn(two, true, three);
-    Check(!settings.IsOn("one") && settings.IsOn("two") && settings.IsOn("calm"), "one gameplay mod at a time");
+    sos::Mod one, two;
+    one.id = "one", two.id = "two";
+    settings.SetOn(one, true), settings.SetOn(two, true), settings.SetOn(*good, false);
+    Check(settings.IsOn("one") && settings.IsOn("two") && !settings.IsOn("good"), "each mod has its own switch");
 }
 
 struct Run {
@@ -139,7 +139,6 @@ static Run Start(const fs::path& user) {
     run.on = runtime_mods_start(image.data(), image.size(), "CUSA57767-1.01", stubs.data(), run.room, message, sizeof(message));
     run.message = message;
     run.image_same = image == std::vector<uint8_t>(4096, 0x90);
-    runtime_mods_mark_saves();
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
     char text[512];
     if (runtime_mods_take_notice(text, sizeof(text))) run.notices.push_back(text);
@@ -181,7 +180,27 @@ static int RunCase(const std::string& name, const fs::path& root, const std::vec
         install("c", libraries[0], greeting + ",\"gameplay\":false");
         Write(user / "mods.json", R"({"a":{"on":true},"b":{"on":true},"c":{"on":true}})");
         const Run run = Start(user);
-        Check(run.on == 2 && run.room == 64 && run.save_dir == own && run.notices.size() == 1 && run.notices[0].starts_with("Name of b is off"), "a second gameplay mod stays off");
+        Check(run.on == 3 && run.room == 96 && marked == 2 && offline(), "three mods are on together");
+        Check(run.save_dir == sos::Utf8(user / "mods" / "a+b") && fs::is_directory(user / "mods" / "a+b"), "two with saves of their own have a folder for the pair");
+    } else if (name == "shared") {
+        install("a", libraries[0], greeting + ",\"own_saves\":false");
+        Write(user / "mods.json", R"({"a":{"on":true}})");
+        const Run run = Start(user);
+        Check(run.on == 1 && offline() && run.save_dir == normal && marked == 1, "a gameplay mod can use the normal saves, marked");
+    } else if (name == "mixed") {
+        install("a", libraries[0], greeting);
+        install("b", libraries[0], greeting + ",\"own_saves\":false");
+        install("c", libraries[0], greeting + ",\"gameplay\":false,\"own_saves\":true");
+        Write(user / "mods.json", R"({"a":{"on":true},"b":{"on":true}})");
+        const Run run = Start(user);
+        Check(run.on == 2 && run.save_dir == own && marked == 2, "a mod without saves of its own joins those of the other");
+    } else if (name == "no_folder") {
+        install("a", libraries[0], greeting);
+        install("b", libraries[0], greeting + ",\"own_saves\":false");
+        Write(user / "mods.json", R"({"a":{"on":true},"b":{"on":true}})");
+        Write(user / "mods", "a file in the way");
+        const Run run = Start(user);
+        Check(run.on == 1 && run.room == 32 && run.save_dir == normal && !run.notices.empty() && run.notices[0].starts_with("Name of a is off"), "without its folder a mod never runs on the normal saves");
     } else if (name == "asked") {
         install("a", libraries[0], greeting);
         install("c", libraries[0], greeting + ",\"gameplay\":false");

@@ -36,7 +36,8 @@ typedef struct SosModHost {
     void (*log)(const struct SosModHost *host, const char *text);
     /* A message for the player, on the screen for a few seconds. */
     void (*notice)(const struct SosModHost *host, const char *text);
-    /* The save in play is no longer clean, exactly as after using a cheat. A mod with "gameplay": true is always marked. */
+    /* The save in play is no longer clean, exactly as after using a cheat. With a "gameplay": true mod on, every save
+     * that is written is marked anyway. */
     void (*mark_modified)(const struct SosModHost *host);
 } SosModHost;
 

@@ -36,8 +36,9 @@ void ModsPage::Draw(trg::Ui& ui, const std::string& build) {
         mods_ = FindMods(directory_);
     }
     ui.Help("Mods are made by other people and run their own code on this PC. Only turn on mods you trust.");
-    ui.Help("A mod that changes how the game plays keeps its own saves and trophies: your normal ones are not touched. Online Play "
-            "is off while it is on, and only one of those can be on at a time.");
+    ui.Help("Any number of mods can be on together. While one that changes how the game plays is on, Online Play is off and your "
+            "progress counts as played with cheats.");
+    ui.Help("Mods that keep their own saves and trophies do not touch your normal ones. Each combination of such mods has its own.");
     if (ui.ButtonRow("Mods folder", "Put the folder of each mod in here.", "Open folder")) {
         std::error_code ignored;
         std::filesystem::create_directories(directory_, ignored);
@@ -62,10 +63,11 @@ void ModsPage::DrawMod(trg::Ui& ui, const Mod& mod, const std::string& build) {
     const char* problem = !mod.problem.empty() ? mod.problem.c_str()
                           : !build.empty() && !mod.Supports(build) ? "It does not support this game version." : nullptr;
     const bool on = settings_.IsOn(mod.id);
-    ui.Row("Use this mod", mod.gameplay ? "Changes how the game plays. Keeps its own saves." : "Uses your normal saves.");
+    ui.Row("Use this mod", mod.gameplay ? (mod.own_saves ? "Changes how the game plays. Keeps its own saves." : "Changes how the game plays. Uses your normal saves.")
+                                        : (mod.own_saves ? "Keeps its own saves." : "Uses your normal saves."));
     ImGui::BeginDisabled(problem && !on);
     if (const int picked = ui.Segmented("on", {"Off", "On"}, on ? 1 : 0); picked >= 0 && (picked == 1) != on) {
-        settings_.SetOn(mod, picked == 1, mods_);
+        settings_.SetOn(mod, picked == 1);
         Save(ui);
     }
     ImGui::EndDisabled();

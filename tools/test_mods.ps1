@@ -29,7 +29,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'could not build the mods test' }
     & $exe (Join-Path $temp 'files') @paths
     if ($LASTEXITCODE -ne 0) { throw 'the mods test failed' }
-    foreach ($case in 'none', 'gameplay', 'harmless', 'two', 'asked', 'off', 'no_start', 'no_library', 'build', 'negative') {
+    foreach ($case in 'none', 'gameplay', 'harmless', 'two', 'shared', 'mixed', 'no_folder', 'asked', 'off', 'no_start', 'no_library', 'build', 'negative') {
         & $exe (Join-Path $temp 'files') @paths $case
         if ($LASTEXITCODE -ne 0) { throw "the mods test failed: $case" }
     }

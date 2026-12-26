@@ -1028,7 +1028,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    /* Where the saves, the trophies and their records are: a gameplay mod has its own. */
+    /* Where the saves, the trophies and their records are: mods can have their own. */
     static char save_dir[4200];
     snprintf(save_dir, sizeof(save_dir), "%s", user_dir);
     size_t mods_stub_bytes = 0;
@@ -1612,7 +1612,6 @@ int main(int argc, char **argv) {
     }
     runtime_cheats_start(settings_file);
     runtime_integrity_start(save_dir, sos_pit_stats_in_pit);
-    runtime_mods_mark_saves();
     pit_telemetry_service_start(settings_file, save_dir, compat_key[0] ? compat_key : prompt_key);
     sos_startup_phase("guest entry");
     start_stall_watchdog();
